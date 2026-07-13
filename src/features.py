@@ -14,22 +14,6 @@ def add_genre_dummies(df: pd.DataFrame) -> pd.DataFrame:
     genres = df["genres"].str.get_dummies(sep="|")
     return pd.concat([df, genres], axis=1)
 
-def add_release_window(df: pd.DataFrame) -> pd.DataFrame:
-    # LEAKAGE-SAFE: all derived from release_date, known before release
-    df = df.copy()
-    m = df["release_date"].dt.month
-    d = df["release_date"].dt.day
-
-    df["release_week"] = df["release_date"].dt.isocalendar().week.astype(int)
-    df["opens_on_friday"] = (df["release_dow"] == 4).astype(int)
-    df["is_memorial_day"] = ((m == 5) & (d >= 22)).astype(int)
-    df["is_july4"] = ((m == 7) & (d <= 10)).astype(int)
-    df["is_labor_day"] = ((m == 9) & (d <= 10)).astype(int)
-    df["is_halloween"] = ((m == 10) & (d >= 24)).astype(int)
-    df["is_thanksgiving"] = ((m == 11) & (d >= 18)).astype(int)
-    df["is_christmas"] = ((m == 12) & (d >= 18)).astype(int)
-    return df
-
 def add_studio_tier(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["is_major_studio"] = df["production_companies"].apply(
@@ -86,24 +70,12 @@ def add_mpaa_encoded(df: pd.DataFrame) -> pd.DataFrame:
     df["mpaa_encoded"] = df["mpaa_rating"].map(MPAA_ORDER).fillna(3).astype(int)
     return df
 
-def add_competition(df: pd.DataFrame) -> pd.DataFrame:
-    # LEAKAGE-SAFE: competing films' release dates are publicly announced before release
-    df = df.copy()
-    dates = df["release_date"].values
-    counts = []
-    for row_date in dates:
-        delta = np.abs((dates - row_date).astype("timedelta64[D]").astype(int))
-        counts.append(int((delta <= 3).sum() - 1))  # exclude the film itself
-    df["opening_competition"] = counts
-    return df
 
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
     df = add_genre_dummies(df)
-    df = add_release_window(df)
     df = add_studio_tier(df)
     df = add_star_power(df)
     df = add_mpaa_encoded(df)
-    df = add_competition(df)
     return df
 
 if __name__ == "__main__":
