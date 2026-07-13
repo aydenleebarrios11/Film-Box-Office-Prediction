@@ -1,0 +1,12 @@
+data/raw/
+data/processed/
+.env
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+*.egg-info/
+.DS_Store
+venv/
+plots/
+*.db
