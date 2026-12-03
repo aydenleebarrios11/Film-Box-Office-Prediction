@@ -1,12 +1,16 @@
 # Film Box Office Prediction Model
 
-A machine learning pipeline that predicts worldwide box office gross using only information available before a film's theatrical release. Built as a greenlight and marketing decision-support tool.
+A machine learning pipeline that predicts worldwide box office gross using only information available before a film's theatrical release. The pipeline collects roughly 5,000 films from TMDB in descending order of revenue. The evaluation therefore describes this higher-grossing sample.
+
+[View the saved forecast chart](Forecast_examples.ipynb) · [Open the demo in Colab](https://colab.research.google.com/github/aydenleebarrios11/Film-Box-Office-Prediction/blob/main/Forecast_examples.ipynb) · [Download the example data](examples/sample_predictions.csv)
+
+The demo includes all eight example forecasts. You can view the chart immediately or rerun it without a TMDB key or local data folders.
 
 ---
 
 ## Goal
 
-Predict total worldwide gross (inflation-adjusted to 2023 dollars) using pre-release signals only — budget, franchise membership, cast/director track record, genre, studio tier, MPAA rating, and release timing. No post-release data is used at any stage.
+Predict total worldwide gross (inflation-adjusted to 2023 dollars) using pre-release signals only — budget, franchise membership, cast/director track record, genre, studio tier, MPAA rating, and release timing. Observed grosses provide the training targets and evaluation outcomes.
 
 ---
 
@@ -18,7 +22,7 @@ Predict total worldwide gross (inflation-adjusted to 2023 dollars) using pre-rel
 | Ridge    | 0.87       | $253M    | 56.0%     |
 | LightGBM | **0.82**   | **$112M**| **61.9%** |
 
-**Prediction intervals (p05–p95):** 74.9% of test films fall within the model's confidence range, with a median interval width of $262M.
+**Prediction intervals (p05–p95):** 74.9% of test films fall within the model's prediction interval, with a median interval width of $262M.
 
 The model outputs a range rather than a single number — e.g. *"Avatar: Fire and Ash is projected to gross $406M–$2.6B worldwide"* (actual: $1.49B ✓).
 
@@ -56,7 +60,7 @@ Feature importance ranked by impact on predictions:
 
 ## Where the Model Fails
 
-- **Franchise fatigue** — *Strange World* was predicted at $152–$915M but grossed only $77M. The model saw "Disney animated franchise" and overestimated; it couldn't detect audience burnout.
+- **Overprediction** — *Strange World* grossed $77M, below the model’s $152M lower bound. The forecast shows the size of the miss; it does not establish what caused it.
 - **Breakout mega-sequels** — *Zootopia 2* grossed $1.87B, blowing past the $1.17B upper bound. Unprecedented demand for returning IP is hard to predict from training data.
 - **Breakout originals** — films with no franchise history, unknown directors, and modest budgets that massively overperform.
 - **Marketing swings** — viral campaigns or controversies that shift audience behavior in ways not captured by pre-release data.
@@ -132,7 +136,7 @@ Every feature is verified against: *"would I have this the day before release?"*
 
 **Allowed:** Budget, franchise history, cast/director track record from prior films only, genre, MPAA rating, studio, release timing.
 
-The train/test split is **temporal only** — models train on pre-2019 data and test on 2021+. Random splitting is never used.
+The train/test split is **temporal only** — the evaluation trains on films released before 2021 and tests on releases from 2021 onward. Random splitting is never used.
 
 ---
 
